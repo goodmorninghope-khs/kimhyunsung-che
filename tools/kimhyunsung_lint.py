@@ -4,6 +4,7 @@
 golmok-writer 12장 점검표 가운데 셀 수 있는 항목을 센다.
 쓰는 법:  python3 tools/kimhyunsung_lint.py 원고.txt [--medium column|sns|sns-light]
          cat 원고.txt | python3 tools/kimhyunsung_lint.py -
+--medium book|ghost 는 2026-11-29 원문 기준선(BASE)과 견준다.
 문장 길이는 공백을 빼고 센다(2026-11-12 글주방 AI 이전 기고 3편으로 보정: 공백 제외 평균 40.6자, 60자 넘는 문장 11%). 스크립트가 못 보는 것(메타 문장, 어체의 이어짐,
 지어낸 대사, 사실 오류)은 사람이 본다. 통과는 '저자처럼 읽힌다'의 필요조건일 뿐이다.
 """
@@ -19,6 +20,32 @@ META_WORDS = ["구조", "설계", "작동", "역설"]
 BANNED = ["라 부른다", "라고 부른다", "같은 시각", "누군가는 말한다", "질문이 바뀌었다"]
 SNS_AVOID = ["할 수 있습니다", "함께 만들어가요", "중요합니다", "더 나은", "에 있어서"]
 PASSIVE = [r"되어[지진졌]", r"지어[지진졌]", r"에 의해", r"에 의하여"]
+
+# 매체별 기준선 (2026-11-29, AI 이전 원문을 잰 값. 문장 길이는 공백 제외)
+#  book  : 『72년생 김현성의 물음』(2018) 본문 2,594문장
+#  column: 오마이뉴스 기고(2022) + 글주방 기고 3편(길이는 두 값의 평균)
+#  sns   : 페이스북 본인 글 2017–2023, 1,957편 16,899문장
+#  ghost : 박원순 시장 계정 대필(2014–2016) 680편 — 기관장 메시지 대필의 결
+#  대조군 : 같은 책 원고를 다른 작가가 정리한 2고(2023) — 평균 47.1자, 60자+ 25%, '있다'끝 16% — 책 기준선에서 벗어난다
+#  값은 이 파일의 sentences()로 쟀다(빈 줄로만 끊으므로 SNS는 줄 단위보다 길게 잡힌다)
+BASE = {
+    "book":   {"평균 길이": 41.8, "60자+ %": 17, "합쇼체 %": 3,  "해라체 %": 93, "'있다'로 끝 %": 6,  "과거형 끝 %": 36},
+    "column": {"평균 길이": 38.0, "60자+ %": 10, "합쇼체 %": 1,  "해라체 %": 94, "'있다'로 끝 %": 19, "과거형 끝 %": 17},
+    "sns":    {"평균 길이": 25.2, "60자+ %": 5,  "합쇼체 %": 37, "해라체 %": 20, "'있다'로 끝 %": 1,  "과거형 끝 %": 5},
+    "ghost":  {"평균 길이": 42.4, "60자+ %": 19, "합쇼체 %": 56, "해라체 %": 12, "'있다'로 끝 %": 1,  "과거형 끝 %": 3},
+}
+
+def profile(S, lens):
+    n = max(len(S), 1)
+    body = [re.sub(r"[.!?”\"’')\]]+$", "", s) for s in S]
+    return {
+        "평균 길이": round(sum(lens) / n, 1),
+        "60자+ %": round(100 * sum(l > 60 for l in lens) / n),
+        "합쇼체 %": round(100 * sum(bool(re.search(r"니다$", b)) for b in body) / n),
+        "해라체 %": round(100 * sum(bool(re.search(r"(?<!니)다$", b)) for b in body) / n),
+        "'있다'로 끝 %": round(100 * sum(b.endswith("있다") for b in body) / n),
+        "과거형 끝 %": round(100 * sum(bool(re.search(r"(었다|았다|였다|했다|됐다)$", b)) for b in body) / n),
+    }
 
 def sentences(text):
     body = re.sub(r"^#.*$", "", text, flags=re.M)
@@ -50,6 +77,17 @@ def check(text, medium):
     row("동사 없는 명사 단문", len(nominal), len(nominal) <= 2, "2 이하", " / ".join(nominal[:3]))
     pairs = sum(1 for a, b in zip(S, S[1:]) if L[id(a)] <= 18 and L[id(b)] <= 18 and a.endswith("다.") and b.endswith("다."))
     row("18자 이하 '~다. ~다.' 연속", pairs, pairs <= 1, "1쌍 이하")
+    base = BASE.get("sns" if medium.startswith("sns") else medium)
+    if base:
+        prof = profile(S, lens)
+        for k, v in base.items():
+            got = prof[k]
+            gap = got - v
+            tol = max(abs(v) * 0.35, 4 if k.endswith("%") else 6)
+            row(f"기준선 · {k}", got, abs(gap) <= tol, f"{v} 안팎", "원문 결에서 벗어남" if abs(gap) > tol else "")
+    if medium == "book":
+        nan = sum(1 for s in S[:40] if re.match(r"(나는|내가|나도|내)\s", s))
+        row("책 · '나는/내가'로 여는 문장(앞 40문장)", nan, True, "참고", "『물음』은 문두 '나는' 2.8%, 장면을 1인칭 과거형으로 끈다")
     if medium == "column":
         avg = sum(lens) / n
         row("평균 문장 길이(공백 제외)", f"{avg:.1f}자", avg >= 30, "30자 이상")
@@ -101,7 +139,7 @@ def check(text, medium):
 def main():
     ap = argparse.ArgumentParser(description="김현성체 AI 티 점검기 (golmok-writer 12장)")
     ap.add_argument("file")
-    ap.add_argument("--medium", choices=["column", "sns", "sns-light"], default="column")
+    ap.add_argument("--medium", choices=["column", "sns", "sns-light", "book", "ghost"], default="column")
     a = ap.parse_args()
     text = sys.stdin.read() if a.file == "-" else open(a.file, encoding="utf-8").read()
     chars, n, rows = check(text, a.medium)
