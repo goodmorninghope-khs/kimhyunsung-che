@@ -15,6 +15,7 @@
 | `skills/golmok-factcheck` | 검수 | 내기 전 숫자·날짜·직함·인용을 출처와 대조한 판정표 |
 | `skills/golmok-rebuttal-reader` | 검수 | 내기 전 가장 센 반박과 처음 읽는 독자의 막힘을 미리 받기 |
 | `skills/golmok-revision-learning` | 학습 | 저자가 고쳐 올린 최종본을 초안과 견줘 김현성체 규칙 후보를 뽑기 |
+| `skills/policychef-site` | 플레이팅(웹) | 프로필 사이트 policychef.vercel.app와 김현성 이름의 웹페이지: 디자인 원칙, PC·모바일 배치, main만 올리는 배포 규칙, 전후 비교 검수. 사이트 문구는 golmok-writer, 경력·숫자는 golmok-factcheck로 넘긴다 |
 
 문장과 목소리는 언제나 golmok-writer가 정한다. 형식 스킬은 뼈대를, 검수 스킬은 권고를 맡고 글을 직접 고치지 않는다.
 
