@@ -24,6 +24,7 @@ PASSIVE = [r"되어[지진졌]", r"지어[지진졌]", r"에 의해", r"에 의�
 # 매체별 기준선 (2026-11-29, AI 이전 원문을 잰 값. 문장 길이는 공백 제외)
 #  book  : 『72년생 김현성의 물음』(2018) 본문 2,594문장
 #  column: 신문 칼럼·기고 17편 926문장(영남일보·광주매일·신아일보·이데일리·디지털타임스·KNOU위클리·오마이뉴스, 2017–2022; 2026-11-30 Gmail 복원)
+#  speech: 박원순 시장 명의 연설·방송연설·인사말 10편 937문장(2014–2016, 관훈·용봉포럼·UNESCAP·외신기자회견 등; 2026-11-30 Gmail 복원 6차)
 #  message: 기관장 인사말·취임 100일·퇴임 편지 5편 169문장(유통센터 2021–2022)
 #  sns   : 페이스북 본인 글 2017–2023, 1,957편 16,899문장
 #  ghost : 박원순 시장 계정 대필(2014–2016) 680편 — 기관장 메시지 대필의 결
@@ -32,6 +33,7 @@ PASSIVE = [r"되어[지진졌]", r"지어[지진졌]", r"에 의해", r"에 의�
 BASE = {
     "book":   {"평균 길이": 41.8, "60자+ %": 17, "합쇼체 %": 3,  "해라체 %": 93, "'있다'로 끝 %": 6,  "과거형 끝 %": 36},
     "column": {"평균 길이": 38.2, "60자+ %": 13, "합쇼체 %": 3,  "해라체 %": 88, "'있다'로 끝 %": 15, "과거형 끝 %": 14},
+    "speech": {"평균 길이": 31.2, "60자+ %": 7,  "합쇼체 %": 78, "해라체 %": 2,  "'있다'로 끝 %": 0,  "과거형 끝 %": 0},
     "message":{"평균 길이": 33.2, "60자+ %": 10, "합쇼체 %": 85, "해라체 %": 2,  "'있다'로 끝 %": 1,  "과거형 끝 %": 0},
     "sns":    {"평균 길이": 25.2, "60자+ %": 5,  "합쇼체 %": 37, "해라체 %": 20, "'있다'로 끝 %": 1,  "과거형 끝 %": 5},
     "ghost":  {"평균 길이": 42.4, "60자+ %": 19, "합쇼체 %": 56, "해라체 %": 12, "'있다'로 끝 %": 1,  "과거형 끝 %": 3},
@@ -141,7 +143,7 @@ def check(text, medium):
 def main():
     ap = argparse.ArgumentParser(description="김현성체 AI 티 점검기 (golmok-writer 12장)")
     ap.add_argument("file")
-    ap.add_argument("--medium", choices=["column", "sns", "sns-light", "book", "ghost", "message"], default="column")
+    ap.add_argument("--medium", choices=["column", "sns", "sns-light", "book", "ghost", "message", "speech"], default="column")
     a = ap.parse_args()
     text = sys.stdin.read() if a.file == "-" else open(a.file, encoding="utf-8").read()
     chars, n, rows = check(text, a.medium)
