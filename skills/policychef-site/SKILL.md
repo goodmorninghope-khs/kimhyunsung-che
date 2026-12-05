@@ -80,6 +80,7 @@ description: "김현성 프로필 사이트(policychef.vercel.app)나 그의 이
 4. 1440·1920px는 직접 열어 보고, 섹션 높이(`getBoundingClientRect`)로 길이 변화를 잰다.
 5. 유튜브·외부 글꼴은 작업 환경에서 막힐 수 있다. 확인하지 못한 것은 보고에 적는다.
 6. 링크 점검이 필요하면 내부 링크·이미지·영상과 바깥 기사 링크를 따로 세어 보고한다.
+7. 큰 개편 뒤에는 기계 점검을 한 번 더 한다(pbakaus/impeccable 탐지기, 2026-12-06). 규칙 62가지로 AI 티·좁은 여백·건너뛴 제목 단계·낮은 대비를 잡고, LLM도 API 키도 쓰지 않는다. 작업 공간에서는 남의 패키지를 실행하지 않으므로 저자 PC에서 돌릴 명령만 드린다: `npx impeccable detect https://policychef.vercel.app --json > detect.json`. 받은 결과는 고칠 것과 일부러 그렇게 둔 것(브랜드 글꼴, 프레인 1 색 등)으로 가르고, 일부러 둔 것은 `npx impeccable ignores add-value …`에 이유를 달아 등록한다. 코드 규칙 대조는 web-interface-guidelines, 눈으로 보는 점검은 taste-web-design 5·5-1절.
 
 ## 6. 콘텐츠 갱신
 - 특강을 더할 때는 talks.tsv에 한 줄을 넣는다(날짜·형식·주최·청중·제목·장소·사진·사진 설명·한 줄·영상 ID·강연 자료). 강연 자료 칸에는 공유본 덱 링크를 넣는다. 최근 강연이면 첫 화면 '최근 강연' 카드도 고친다.
