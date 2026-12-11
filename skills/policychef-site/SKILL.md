@@ -16,6 +16,7 @@ description: "김현성 프로필 사이트(policychef.vercel.app)나 그의 이
 - 라이브: https://policychef.vercel.app. 같은 저장소가 Vercel 프로젝트 둘(policychef, policychef1972)에 묶여 있어 main에 한 번 올리면 배포가 두 번 일어난다.
 - 특강 일지는 data/talks.tsv를 고치고 `python3 tools/build_talks.py`로 talks.html을 다시 만든다. talks.html을 손으로 고치지 않는다.
 - 변경 기록은 CHANGELOG.md의 '커밋 이력' 맨 위 날짜 아래 한 줄씩. 무엇을 왜 바꿨는지 적는다.
+- **디자인 값의 기준표는 저장소 맨 위 DESIGN.md다**(구글 DESIGN.md 형식, 2026-12-08). 색·글꼴·모서리·간격·버튼·카드 값은 여기서 가져오고, 새 값을 지어내지 않는다. style.css의 변수나 컴포넌트 값을 바꾸면 DESIGN.md도 같은 커밋에서 고친다. 해찰이 등 다른 에이전트에게 사이트 작업을 넘길 때도 이 파일을 먼저 읽게 한다.
 
 ## 1. 정체성과 디자인 원칙 (저자가 정한 것)
 - '보는 프로필'이지 '읽는 프로필'이 아니다. 사진을 많이 쓰고, 사진을 나란히 효율 있게 놓는다.
@@ -81,6 +82,7 @@ description: "김현성 프로필 사이트(policychef.vercel.app)나 그의 이
 5. 유튜브·외부 글꼴은 작업 환경에서 막힐 수 있다. 확인하지 못한 것은 보고에 적는다.
 6. 링크 점검이 필요하면 내부 링크·이미지·영상과 바깥 기사 링크를 따로 세어 보고한다.
 7. 큰 개편 뒤에는 기계 점검을 한 번 더 한다(pbakaus/impeccable 탐지기, 2026-12-06). 규칙 62가지로 AI 티·좁은 여백·건너뛴 제목 단계·낮은 대비를 잡고, LLM도 API 키도 쓰지 않는다. 작업 공간에서는 남의 패키지를 실행하지 않으므로 저자 PC에서 돌릴 명령만 드린다: `npx impeccable detect https://policychef.vercel.app --json > detect.json`. 받은 결과는 고칠 것과 일부러 그렇게 둔 것(브랜드 글꼴, 프레인 1 색 등)으로 가르고, 일부러 둔 것은 `npx impeccable ignores add-value …`에 이유를 달아 등록한다. 코드 규칙 대조는 web-interface-guidelines, 눈으로 보는 점검은 taste-web-design 5·5-1절.
+8. **보안 점검** (2026-12-12): 배포 전에 site-security-check로 비밀값 노출·보안 헤더·폼·배포 설정을 본다. 판정표에 심각 항목이 있으면 고친 뒤 4장 배포 규칙으로 올린다.
 
 ## 6. 콘텐츠 갱신
 - 특강을 더할 때는 talks.tsv에 한 줄을 넣는다(날짜·형식·주최·청중·제목·장소·사진·사진 설명·한 줄·영상 ID·강연 자료). 강연 자료 칸에는 공유본 덱 링크를 넣는다. 최근 강연이면 첫 화면 '최근 강연' 카드도 고친다.
@@ -116,4 +118,6 @@ description: "김현성 프로필 사이트(policychef.vercel.app)나 그의 이
 - motionsites-web-builder · 김현성 이름의 페이지 가운데 저자가 '영화 같은', '시네마틱'을 명시한 별도 랜딩 · 저자가 요청할 때만. 프로필 사이트 본체에는 쓰지 않는다.
 - design-reference-shelf · 막힌 배치 문제 한 문장 · PC 배치·하단·OG 썸네일처럼 바깥 사례가 필요할 때. 고른 사례는 이 스킬 1~3장 원칙으로 갈아 끼운다.
 - media-site-desk · 중랑정책미디어·중랑브리핑 링크와 소개 · 사이트에서 매체를 소개하거나 링크를 바꿀 때.
+- book-touch-deck · 책을 장별 '만져 보는 쪽지'로 옮길 때 · 쪽지 짓기는 그 스킬이 맡고, /book/ 같은 책 주소의 배포와 첫 화면 바로가기 카드는 이 스킬 4장 규칙으로 받는다. 쪽지는 사이트 본체와 디자인이 달라도 된다(책 표지 기준).
+- site-security-check · 바꾼 페이지·저장소와 배포 설정 · 배포 전(5장 8번).
 - 받는 쪽: prein1-lecture-deck 7-1이 강연 공유본 링크를 넘긴다. 받으면 6장대로 talks.tsv에 넣고 4장 배포 규칙으로 올린다.
